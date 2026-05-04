@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mobile Recharge System</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+        }
+
+        header {
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(10px);
+            padding: 20px 40px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            color: #00d4ff;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        header p { color: #aaa; margin-top: 5px; font-size: 0.9rem; }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* Tab Navigation — mirrors original menu options */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            padding: 10px 18px;
+            border: 2px solid rgba(0, 212, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255,255,255,0.05);
+            color: #ccc;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover { border-color: #00d4ff; color: #00d4ff; }
+        .tab-btn.active {
+            background: #00d4ff;
+            color: #0f3460;
+            font-weight: bold;
+            border-color: #00d4ff;
+        }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Cards */
+        .card {
+            background: rgba(255,255,255,0.07);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #00d4ff;
+            font-size: 1.1rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 16px;
+            background: rgba(255,255,255,0.08);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            color: #fff;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #00d4ff;
+            background: rgba(0, 212, 255, 0.06);
+        }
+
+        input::placeholder { color: #555; }
+
+        /* Buttons */
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s;
+            margin-top: 6px;
+        }
+
+        .btn-primary { background: #00d4ff; color: #0f3460; }
+        .btn-primary:hover { background: #00b8d9; transform: translateY(-1px); }
+        .btn-success { background: #00c896; color: #0f3460; }
+        .btn-success:hover { background: #00a87e; transform: translateY(-1px); }
+        .btn-warning { background: #ffa500; color: #0f3460; }
+        .btn-warning:hover { background: #e69400; transform: translateY(-1px); }
+
+        /* Alert Messages */
+        .alert {
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-top: 16px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .alert.show { display: block; }
+        .alert-success { background: rgba(0,200,150,0.15); border: 1px solid #00c896; color: #00c896; }
+        .alert-error   { background: rgba(255,80,80,0.15);  border: 1px solid #ff5050; color: #ff5050; }
+        .alert-info    { background: rgba(0,212,255,0.1);   border: 1px solid #00d4ff; color: #00d4ff; }
+
+        /* Table */
+        .table-wrap { overflow-x: auto; margin-top: 16px; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.88rem;
+        }
+
+        thead th {
+            background: rgba(0, 212, 255, 0.15);
+            color: #00d4ff;
+            padding: 12px 16px;
+            text-align: left;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        tbody tr {
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            transition: background 0.15s;
+        }
+
+        tbody tr:hover { background: rgba(255,255,255,0.05); }
+
+        tbody td {
+            padding: 12px 16px;
+            color: #ccc;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .badge-blue { background: rgba(0,212,255,0.15); color: #00d4ff; }
+        .badge-green { background: rgba(0,200,150,0.15); color: #00c896; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #555;
+        }
+
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* User info card (search result) */
+        .user-card {
+            background: rgba(0, 212, 255, 0.07);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 16px;
+        }
+
+        .user-card .field { margin-bottom: 10px; }
+        .user-card .field-label { font-size: 0.75rem; color: #aaa; text-transform: uppercase; }
+        .user-card .field-value { font-size: 1rem; color: #fff; margin-top: 2px; }
+        .user-card .balance { font-size: 1.5rem; color: #00c896; font-weight: bold; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>📱 Mobile Recharge System</h1>
+    <p>Spring Boot REST API · JPA · H2 Database</p>
+</header>
+
+<div class="container">
+
+    <!-- Tab Navigation (mirrors original 6-option menu) -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('add-user')">➕ Add User</button>
+        <button class="tab-btn" onclick="switchTab('all-users')">👥 All Users</button>
+        <button class="tab-btn" onclick="switchTab('search-user')">🔍 Search User</button>
+        <button class="tab-btn" onclick="switchTab('recharge')">💳 Recharge</button>
+        <button class="tab-btn" onclick="switchTab('all-recharges')">📋 All Recharges</button>
+        <button class="tab-btn" onclick="switchTab('user-history')">📜 User History</button>
+    </div>
+
+    <!-- ===================== OPTION 1: Add User ===================== -->
+    <div id="tab-add-user" class="tab-panel active">
+        <div class="card">
+            <h2>➕ Add New User</h2>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="add-name" placeholder="e.g. Satheesh Kumar" />
+                </div>
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="add-phone" placeholder="e.g. 9876543210" />
+                </div>
+            </div>
+            <div class="form-group" style="max-width:300px">
+                <label>Initial Balance (₹)</label>
+                <input type="number" id="add-balance" placeholder="e.g. 500" min="0" />
+            </div>
+            <button class="btn btn-primary" onclick="addUser()">Add User</button>
+            <div id="add-user-alert" class="alert"></div>
+        </div>
+    </div>
+
+    <!-- ===================== OPTION 2: All Users ===================== -->
+    <div id="tab-all-users" class="tab-panel">
+        <div class="card">
+            <h2>👥 All Registered Users
+                <button class="btn btn-primary" style="padding:6px 14px;font-size:0.8rem;margin-left:auto" onclick="loadAllUsers()">🔄 Refresh</button>
+            </h2>
+            <div id="all-users-content">
+                <div class="empty-state">Click Refresh to load users</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== OPTION 3: Search User ===================== -->
+    <div id="tab-search-user" class="tab-panel">
+        <div class="card">
+            <h2>🔍 Search User by Phone</h2>
+            <div style="display:flex;gap:12px;align-items:flex-end">
+                <div class="form-group" style="flex:1;margin-bottom:0">
+                    <label>Phone Number</label>
+                    <input type="text" id="search-phone" placeholder="Enter phone number" />
+                </div>
+                <button class="btn btn-primary" onclick="searchUser()">Search</button>
+            </div>
+            <div id="search-result"></div>
+        </div>
+    </div>
+
+    <!-- ===================== OPTION 4: Recharge ===================== -->
+    <div id="tab-recharge" class="tab-panel">
+        <div class="card">
+            <h2>💳 Perform Recharge</h2>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="recharge-phone" placeholder="e.g. 9876543210" />
+                </div>
+                <div class="form-group">
+                    <label>Recharge Amount (₹)</label>
+                    <input type="number" id="recharge-amount" placeholder="e.g. 199" min="1" />
+                </div>
+            </div>
+            <button class="btn btn-success" onclick="performRecharge()">💳 Recharge Now</button>
+            <div id="recharge-alert" class="alert"></div>
+        </div>
+    </div>
+
+    <!-- ===================== OPTION 5: All Recharges ===================== -->
+    <div id="tab-all-recharges" class="tab-panel">
+        <div class="card">
+            <h2>📋 All Recharge History
+                <button class="btn btn-primary" style="padding:6px 14px;font-size:0.8rem;margin-left:auto" onclick="loadAllRecharges()">🔄 Refresh</button>
+            </h2>
+            <div id="all-recharges-content">
+                <div class="empty-state">Click Refresh to load recharge history</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== OPTION 6: User History ===================== -->
+    <div id="tab-user-history" class="tab-panel">
+        <div class="card">
+            <h2>📜 User Transaction History</h2>
+            <div style="display:flex;gap:12px;align-items:flex-end">
+                <div class="form-group" style="flex:1;margin-bottom:0">
+                    <label>Phone Number</label>
+                    <input type="text" id="history-phone" placeholder="Enter phone number" />
+                </div>
+                <button class="btn btn-warning" onclick="loadUserHistory()">View History</button>
+            </div>
+            <div id="user-history-content"></div>
+        </div>
+    </div>
+
+</div><!-- /container -->
+
+<script>
+    const API = 'http://localhost:8080/api';
+
+    // ─── Tab Switching ───────────────────────────────────────────────
+    function switchTab(name) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById('tab-' + name).classList.add('active');
+        event.target.classList.add('active');
+
+        // Auto-load data tabs
+        if (name === 'all-users') loadAllUsers();
+        if (name === 'all-recharges') loadAllRecharges();
+    }
+
+    // ─── Alert Helper ────────────────────────────────────────────────
+    function showAlert(id, msg, type) {
+        const el = document.getElementById(id);
+        el.className = `alert ${type} show`;
+        el.textContent = msg;
+        setTimeout(() => el.classList.remove('show'), 5000);
+    }
+
+    // ─── Loading Helper ──────────────────────────────────────────────
+    function setLoading(containerId, msg = 'Loading...') {
+        document.getElementById(containerId).innerHTML =
+            `<div style="padding:20px;color:#aaa"><span class="spinner"></span>${msg}</div>`;
+    }
+
+    // ─── OPTION 1: Add User ──────────────────────────────────────────
+    async function addUser() {
+        const name    = document.getElementById('add-name').value.trim();
+        const phone   = document.getElementById('add-phone').value.trim();
+        const balance = parseFloat(document.getElementById('add-balance').value);
+
+        if (!name || !phone || isNaN(balance)) {
+            return showAlert('add-user-alert', 'Please fill in all fields.', 'alert-error');
+        }
+
+        try {
+            const res = await fetch(`${API}/users`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, phoneNumber: phone, balance })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                showAlert('add-user-alert', `✅ User added! ID: ${data.userId} | ${data.name} | ₹${data.balance}`, 'alert-success');
+                document.getElementById('add-name').value = '';
+                document.getElementById('add-phone').value = '';
+                document.getElementById('add-balance').value = '';
+            } else {
+                showAlert('add-user-alert', `❌ ${data.message}`, 'alert-error');
+            }
+        } catch (e) {
+            showAlert('add-user-alert', '❌ Could not connect to server. Is Spring Boot running?', 'alert-error');
+        }
+    }
+
+    // ─── OPTION 2: View All Users ────────────────────────────────────
+    async function loadAllUsers() {
+        setLoading('all-users-content', 'Loading users...');
+        try {
+            const res  = await fetch(`${API}/users`);
+            const data = await res.json();
+
+            if (!data.length) {
+                document.getElementById('all-users-content').innerHTML =
+                    '<div class="empty-state">No users registered yet.</div>';
+                return;
+            }
+
+            const rows = data.map(u => `
+                <tr>
+                    <td><span class="badge badge-blue">${u.userId}</span></td>
+                    <td>${u.name}</td>
+                    <td>${u.phoneNumber}</td>
+                    <td><span class="badge badge-green">₹${u.balance.toFixed(2)}</span></td>
+                </tr>`).join('');
+
+            document.getElementById('all-users-content').innerHTML = `
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>User ID</th><th>Name</th><th>Phone Number</th><th>Balance</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                </div>`;
+        } catch (e) {
+            document.getElementById('all-users-content').innerHTML =
+                '<div class="alert alert-error show">❌ Could not connect to server.</div>';
+        }
+    }
+
+    // ─── OPTION 3: Search User ───────────────────────────────────────
+    async function searchUser() {
+        const phone = document.getElementById('search-phone').value.trim();
+        if (!phone) return;
+
+        document.getElementById('search-result').innerHTML =
+            '<div style="padding:12px;color:#aaa"><span class="spinner"></span>Searching...</div>';
+
+        try {
+            const res  = await fetch(`${API}/users/${encodeURIComponent(phone)}`);
+            const data = await res.json();
+
+            if (res.ok) {
+                document.getElementById('search-result').innerHTML = `
+                    <div class="user-card">
+                        <div class="grid-2">
+                            <div class="field">
+                                <div class="field-label">User ID</div>
+                                <div class="field-value">${data.userId}</div>
+                            </div>
+                            <div class="field">
+                                <div class="field-label">Name</div>
+                                <div class="field-value">${data.name}</div>
+                            </div>
+                            <div class="field">
+                                <div class="field-label">Phone Number</div>
+                                <div class="field-value">${data.phoneNumber}</div>
+                            </div>
+                            <div class="field">
+                                <div class="field-label">Balance</div>
+                                <div class="balance">₹${data.balance.toFixed(2)}</div>
+                            </div>
+                        </div>
+                    </div>`;
+            } else {
+                document.getElementById('search-result').innerHTML =
+                    `<div class="alert alert-error show">❌ ${data.message}</div>`;
+            }
+        } catch (e) {
+            document.getElementById('search-result').innerHTML =
+                '<div class="alert alert-error show">❌ Could not connect to server.</div>';
+        }
+    }
+
+    // ─── OPTION 4: Perform Recharge ──────────────────────────────────
+    async function performRecharge() {
+        const phone  = document.getElementById('recharge-phone').value.trim();
+        const amount = parseFloat(document.getElementById('recharge-amount').value);
+
+        if (!phone || isNaN(amount) || amount <= 0) {
+            return showAlert('recharge-alert', 'Please enter valid phone number and amount > 0.', 'alert-error');
+        }
+
+        try {
+            const res  = await fetch(`${API}/recharges`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ phoneNumber: phone, amount })
+            });
+            const data = await res.json();
+
+            if (res.ok) {
+                showAlert('recharge-alert',
+                    `✅ ${data.message} | TXN: ${data.transaction.transactionId} | Updated Balance: ₹${data.updatedBalance.toFixed(2)}`,
+                    'alert-success');
+                document.getElementById('recharge-phone').value = '';
+                document.getElementById('recharge-amount').value = '';
+            } else {
+                showAlert('recharge-alert', `❌ ${data.message}`, 'alert-error');
+            }
+        } catch (e) {
+            showAlert('recharge-alert', '❌ Could not connect to server.', 'alert-error');
+        }
+    }
+
+    // ─── OPTION 5: All Recharge History ──────────────────────────────
+    async function loadAllRecharges() {
+        setLoading('all-recharges-content', 'Loading recharge history...');
+        try {
+            const res  = await fetch(`${API}/recharges`);
+            const data = await res.json();
+
+            if (!data.length) {
+                document.getElementById('all-recharges-content').innerHTML =
+                    '<div class="empty-state">No recharge records found.</div>';
+                return;
+            }
+
+            const rows = data.map(r => `
+                <tr>
+                    <td><span class="badge badge-blue">${r.transactionId}</span></td>
+                    <td>${r.phoneNumber}</td>
+                    <td><span class="badge badge-green">₹${r.amount.toFixed(2)}</span></td>
+                    <td>${r.timestamp}</td>
+                </tr>`).join('');
+
+            document.getElementById('all-recharges-content').innerHTML = `
+                <div class="table-wrap">
+                <table>
+                    <thead><tr><th>Transaction ID</th><th>Phone Number</th><th>Amount</th><th>Date &amp; Time</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                </div>`;
+        } catch (e) {
+            document.getElementById('all-recharges-content').innerHTML =
+                '<div class="alert alert-error show">❌ Could not connect to server.</div>';
+        }
+    }
+
+    // ─── OPTION 6: User Transaction History ──────────────────────────
+    async function loadUserHistory() {
+        const phone = document.getElementById('history-phone').value.trim();
+        if (!phone) return;
+
+        setLoading('user-history-content', 'Loading transaction history...');
+        try {
+            const res  = await fetch(`${API}/recharges/user/${encodeURIComponent(phone)}`);
+            const data = await res.json();
+
+            if (!res.ok) {
+                document.getElementById('user-history-content').innerHTML =
+                    `<div class="alert alert-error show">❌ ${data.message}</div>`;
+                return;
+            }
+
+            if (!data.length) {
+                document.getElementById('user-history-content').innerHTML =
+                    `<div class="empty-state">No transactions found for ${phone}.</div>`;
+                return;
+            }
+
+            const rows = data.map(r => `
+                <tr>
+                    <td><span class="badge badge-blue">${r.transactionId}</span></td>
+                    <td>${r.phoneNumber}</td>
+                    <td><span class="badge badge-green">₹${r.amount.toFixed(2)}</span></td>
+                    <td>${r.timestamp}</td>
+                </tr>`).join('');
+
+            document.getElementById('user-history-content').innerHTML = `
+                <div class="table-wrap" style="margin-top:16px">
+                <table>
+                    <thead><tr><th>Transaction ID</th><th>Phone Number</th><th>Amount</th><th>Date &amp; Time</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                </div>`;
+        } catch (e) {
+            document.getElementById('user-history-content').innerHTML =
+                '<div class="alert alert-error show">❌ Could not connect to server.</div>';
+        }
+    }
+
+    // Enter key support
+    document.getElementById('search-phone').addEventListener('keydown', e => { if (e.key === 'Enter') searchUser(); });
+    document.getElementById('history-phone').addEventListener('keydown', e => { if (e.key === 'Enter') loadUserHistory(); });
+</script>
+</body>
+</html>
